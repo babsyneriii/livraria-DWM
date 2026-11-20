@@ -1,4 +1,4 @@
-{% extends '_base.html' %}
+{% extends "_base.html" %}
 
 {% block title %}Home{% endblock title %}
 
@@ -12,6 +12,7 @@
   </form>
 {% else %}
   <p>Não tens sessão iniciada.</p>
-  <a href="{% url 'login' %}">Log In</a>
+  <a href="{% url 'login' %}">Log In</a> |
+  <a href="{% url 'signup' %}">Sign Up</a>
 {% endif %}
 {% endblock content %}
