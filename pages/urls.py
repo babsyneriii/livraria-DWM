@@ -1,11 +1,7 @@
-from django.contrib import admin
-from django.urls import path, include
+from django.urls import path
+
+from .views import HomePageView
 
 urlpatterns = [
-    # Django admin
-    path('admin/', admin.site.urls),
-    # User management
-    path('accounts/', include('django.contrib.auth.urls')),
-    # Local apps
-    path('', include('pages.urls')),
+    path("", HomePageView.as_view(), name="home"),
 ]

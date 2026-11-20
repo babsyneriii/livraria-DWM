@@ -1,7 +1,17 @@
-{% extends "_base.html" %}
+{% extends '_base.html' %}
 
-{% block title %}Home{% endblock %}
+{% block title %}Home{% endblock title %}
 
 {% block content %}
 <h1>Homepage</h1>
+{% if user.is_authenticated %}
+  <p>Hi {{ user.email }}!</p>
+  <form action="{% url 'logout' %}" method="post">
+    {% csrf_token %}
+    <button type="submit">Log Out</button>
+  </form>
+{% else %}
+  <p>Não tens sessão iniciada.</p>
+  <a href="{% url 'login' %}">Log In</a>
+{% endif %}
 {% endblock content %}
