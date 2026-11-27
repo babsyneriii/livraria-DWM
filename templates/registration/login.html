@@ -1,4 +1,6 @@
-{% extends "_base.html" %}
+<!-- templates/registration/login.html -->
+{% extends '_base.html' %}
+{% load crispy_forms_tags %}
 
 {% block title %}Log In{% endblock title %}
 
@@ -6,8 +8,8 @@
 <h2>Log In</h2>
 <form method="post">
   {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Log In</button>
+  {{ form|crispy }}
+  <button class="btn btn-success" type="submit">Log In</button>
 </form>
-<p><a href="{% url 'signup' %}">Sign Up</a></p>
 {% endblock content %}
+```[cite: 29, 30, 32, 33, 34, 35, 36, 38, 39]
