@@ -8,6 +8,9 @@ services:
       - 8001:8000
     depends_on:
       - db
+    environment:
+      DJANGO_SECRET_KEY: 'django-insecure-e0#_1a!1n6nsmj55kvl$2&^mdpm%s+u6bf(39ooz_lhi@w6b^q'
+      DJANGO_DEBUG: "True"
   db:
     image: postgres:16
     volumes:
