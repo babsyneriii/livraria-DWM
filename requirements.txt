@@ -7,7 +7,7 @@ django-allauth==65.23.0
 django-cache-url==3.4.6
 django-crispy-forms==2.7
 environs==8.0.0
-marshmallow==4.4.0
+marshmallow<4
 psycopg2-binary==2.9.13
 python-dotenv==1.2.4
 sqlparse==0.6.1
