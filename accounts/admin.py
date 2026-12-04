@@ -1,11 +1,30 @@
 from django.contrib import admin
-from .forms import CustomUserCreationForm, CustomUserChangeForm
-from .models import CustomUser
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin
 
-class CustomUserAdmin(admin.ModelAdmin):
+from .forms import CustomUserCreationForm, CustomUserChangeForm
+
+CustomUser = get_user_model()
+
+
+class CustomUserAdmin(UserAdmin):
     add_form = CustomUserCreationForm
     form = CustomUserChangeForm
     model = CustomUser
-    list_display = ["email", "username", "is_staff", "is_superuser"]
+    list_display = ("email", "username")
+    fieldsets = (
+        (None, {"fields": ("email", "username", "password")}),
+        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        ("Important dates", {"fields": ("last_login", "date_joined")}),
+    )
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": ("email", "username", "password1", "password2"),
+        }),
+    )
+    ordering = ("email",)
+    search_fields = ("email", "username")
+
 
 admin.site.register(CustomUser, CustomUserAdmin)
