@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from .models import Book, Review
@@ -10,6 +11,9 @@ class BookTests(TestCase):
             username='reviewuser',
             email='reviewuser@gmail.com',
             password='testpass123'
+        )
+        self.special_permission = Permission.objects.get(
+            codename='special_status'
         )
         self.book = Book.objects.create(
             title='Harry Potter',
@@ -27,17 +31,41 @@ class BookTests(TestCase):
         self.assertEqual(f'{self.book.author}', 'JK Rowling')
         self.assertEqual(f'{self.book.price}', '25.00')
 
-    def test_book_list_view(self):
+    def test_book_list_view_for_logged_out_user(self):
+        url = reverse('book_list')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, f"{reverse('account_login')}?next={url}")
+
+    def test_book_list_view_for_logged_in_user(self):
+        self.client.force_login(self.user)
         response = self.client.get(reverse('book_list'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Harry Potter')
         self.assertTemplateUsed(response, 'books/book_list.html')
 
-    def test_book_detail_view(self):
+    def test_book_detail_view_for_logged_out_user(self):
+        url = self.book.get_absolute_url()
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, f"{reverse('account_login')}?next={url}")
+
+    def test_book_detail_view_for_logged_in_user_without_permission(self):
+        self.client.force_login(self.user)
         response = self.client.get(self.book.get_absolute_url())
-        no_response = self.client.get('/books/12345/')
+        self.assertEqual(response.status_code, 403)
+
+    def test_book_detail_view_with_permissions(self):
+        self.user.user_permissions.add(self.special_permission)
+        self.client.force_login(self.user)
+        response = self.client.get(self.book.get_absolute_url())
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(no_response.status_code, 404)
         self.assertContains(response, 'Harry Potter')
         self.assertContains(response, 'An excellent review')
         self.assertTemplateUsed(response, 'books/book_detail.html')
+
+    def test_book_detail_view_not_found(self):
+        self.user.user_permissions.add(self.special_permission)
+        self.client.force_login(self.user)
+        response = self.client.get('/books/12345/')
+        self.assertEqual(response.status_code, 404)
