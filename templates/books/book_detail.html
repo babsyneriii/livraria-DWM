@@ -1,22 +1,101 @@
 {% extends '_base.html' %}
 
-{% block title %}{{ book.title }}{% endblock title %}
+{% block title %}{{ book.title }} | Bookstore{% endblock title %}
 
 {% block content %}
-  <div class="book-detail">
+<style>
+  .wook-accent { color: #b81d24; }
+  .btn-wook { background-color: #b81d24; color: #fff; border: none; }
+  .btn-wook:hover { background-color: #96161c; color: #fff; }
+  .star-gold { color: #f5a623; }
+</style>
+
+<div class="mb-3">
+  <a href="{% url 'book_list' %}" class="text-decoration-none text-muted">&larr; Voltar ao catálogo</a>
+</div>
+
+<div class="row bg-white p-4 rounded border shadow-sm mb-4">
+  <div class="col-md-4 text-center mb-3 mb-md-0">
     {% if book.cover %}
-      <img class="bookcover" src="{{ book.cover.url }}" alt="{{ book.title }}">
+      <img src="{{ book.cover.url }}" alt="{{ book.title }}" class="img-fluid rounded shadow-sm" style="max-height: 380px;">
     {% endif %}
-    <h2><a href="">{{ book.title }}</a></h2>
-    <p>Author: {{ book.author }}</p>
-    <p>Price: {{ book.price }}</p>
-    <div>
-      <h3>Reviews</h3>
-      <ul>
-        {% for review in book.reviews.all %}
-          <li>{{ review.review }} ({{ review.author }})</li>
-        {% endfor %}
-      </ul>
+  </div>
+  <div class="col-md-8">
+    {% if book.category %}
+      <span class="badge bg-secondary text-white mb-2">{{ book.category.name }}</span>
+    {% endif %}
+    <h1 class="fw-bold mb-1">{{ book.title }}</h1>
+    <p class="text-muted fs-5 mb-2">
+      de
+      {% for author in book.authors.all %}
+        <strong>{{ author.name }}</strong>{% if not forloop.last %}, {% endif %}
+      {% endfor %}
+    </p>
+
+    <div class="mb-3">
+      {% if book.average_rating %}
+        <span class="star-gold fs-5">★</span>
+        <strong>{{ book.average_rating }} / 5</strong>
+        <span class="text-muted">({{ book.reviews.count }} avaliação(ões))</span>
+      {% else %}
+        <span class="text-muted">Ainda sem avaliações</span>
+      {% endif %}
+    </div>
+
+    <div class="p-3 bg-light rounded border mb-3 d-flex justify-content-between align-items-center">
+      <div>
+        <span class="text-muted small d-block">PVP Online</span>
+        <span class="fs-3 fw-bold wook-accent">{{ book.price }} €</span>
+      </div>
+      <span class="badge bg-success text-white p-2">Disponível</span>
+    </div>
+
+    {% if book.description %}
+      <h5 class="fw-bold mt-3">Sinopse</h5>
+      <p class="text-secondary">{{ book.description }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="bg-white p-4 rounded border shadow-sm h-100">
+      <h4 class="fw-bold mb-3">Opiniões dos Leitores</h4>
+      {% for review in book.reviews.all %}
+        <div class="border-bottom pb-3 mb-3">
+          <div class="d-flex justify-content-between">
+            <strong>{{ review.author.username }}</strong>
+            <span class="star-gold fw-bold">{{ review.rating }} ★</span>
+          </div>
+          <p class="mb-1 mt-1">{{ review.review }}</p>
+          <small class="text-muted">{{ review.created_at|date:"d/m/Y H:i" }}</small>
+        </div>
+      {% empty %}
+        <p class="text-muted">Sê o primeiro a avaliar este livro.</p>
+      {% endfor %}
     </div>
   </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="bg-white p-4 rounded border shadow-sm h-100">
+      <h4 class="fw-bold mb-3">
+        {% if user_review %}Editar a tua avaliação{% else %}Avaliar este livro{% endif %}
+      </h4>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ form.rating.label }}</label>
+          {{ form.rating }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ form.review.label }}</label>
+          {{ form.review }}
+        </div>
+        <button type="submit" class="btn btn-wook">
+          {% if user_review %}Atualizar Avaliação{% else %}Publicar Avaliação{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock content %}

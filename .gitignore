@@ -1,4 +1,8 @@
 __pycache__/
-*.pyc
-db.sqlite3
+*.py[cod]
+*$py.class
 .env
+db.sqlite3
+.DS_Store
+.vscode/
+.idea/
