@@ -31,7 +31,7 @@ Aplicação web de livraria desenvolvida no âmbito da unidade curricular de **D
 
 1. **Clonar o repositório e entrar na pasta do projeto:**
    ```bash
-   git clone <URL_DO_REPOSITORIO>
+   git clone https://github.com/babsyneriii/livraria-DWM.git
    cd books
    ```
 
